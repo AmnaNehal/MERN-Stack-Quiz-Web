@@ -14,7 +14,7 @@ It allows users to **sign up, take quizzes, and view real-time results** on **de
 ✔ User authentication (Sign-up / Login)  
 ✔ Take quizzes and see results in real-time  
 ✔ Clean, functional UI (Desktop-only)  
-✔ Toast notifications for user feedback  
+✔ Toast notifications for user feedbacks  
 ✔ Backend API with Express.js & MongoDB  
 
 ---
