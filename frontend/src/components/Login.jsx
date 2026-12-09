@@ -1,3 +1,4 @@
+import { API_BASE } from "../apiBase.js";
 // export default Login;
 
 import React, { useState } from "react";
@@ -16,7 +17,6 @@ const Login = ({ onLoginSuccess = null }) => {
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
-  const API_BASE = "https://mern-stack-quiz-backend.onrender.com";
 
   const handleSubmit = async (ev) => {
     ev.preventDefault();
@@ -29,9 +29,13 @@ const Login = ({ onLoginSuccess = null }) => {
 
     try {
       const payload = { email: email.trim().toLowerCase(), password };
-      // API CALL (example)
+      if (!API_BASE) {
+        setSubmitError("Account services are temporarily unavailable.");
+        return;
+      }
       const resp = await fetch(`${API_BASE}/api/auth/login`, {
         method: "POST",
+        signal: AbortSignal.timeout(12000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -42,7 +46,7 @@ const Login = ({ onLoginSuccess = null }) => {
       } catch (e) {
         //ignore all the error
       }
-      if (!resp.ok) {
+      if (!resp.ok || !data?.token) {
         const msg = data?.message || "Login failed";
         setSubmitError(msg);
         return;
@@ -66,7 +70,7 @@ const Login = ({ onLoginSuccess = null }) => {
       navigate("/", { replace: true });
     } catch (err) {
       console.error("Login error:", err);
-      setSubmitError("Network error");
+      setSubmitError("Could not reach the server. Please try again shortly.");
     } finally {
       setLoading(false);
     }

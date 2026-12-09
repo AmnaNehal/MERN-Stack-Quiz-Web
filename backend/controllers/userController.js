@@ -5,16 +5,17 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 const TOKEN_EXPIRES_IN = '24h';
-const JWT_SECRET = "internet programming tachniques";
+const JWT_SECRET = process.env.JWT_SECRET;
 
 //REGISTER 
 export async function register(req, res) {
     try {
-        const { name, email, password } = req.body;
-        if (!name || !email || !password) {
+        const { name, password } = req.body;
+        const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+        if (typeof name !== "string" || !name.trim() || !email || typeof password !== "string" || password.length < 6) {
             return res.status(400).json({
                 success: false,
-                message: 'All fields are required.'
+                message: 'Enter a name, email and password of at least 6 characters.'
             })
         }
         if (!validator.isEmail(email)) {
@@ -34,7 +35,6 @@ export async function register(req, res) {
             password: hashedPassword
         });
         await user.save();
-        if (!JWT_SECRET) throw new Error('JWT_SECRET is not found on server');
         const token = jwt.sign({ id: newId.toString() }, JWT_SECRET, { expiresIn: TOKEN_EXPIRES_IN });
         return res.status(201).json({
             success: true,
@@ -44,7 +44,10 @@ export async function register(req, res) {
         });
     }
     catch (err) {
-        console.error('Register Error:', err);
+        if (err.code === 11000) {
+            return res.status(409).json({ success: false, message: 'User already exists' });
+        }
+        console.error('Register Error:', err.name);
         return res.status(500).json({
             success: false,
             message: 'Server error'
@@ -55,16 +58,15 @@ export async function register(req, res) {
 //LOGIN 
 export async function login(req, res) {
     try {
-        const { email, password } = req.body;
-        console.log("Password", password)
-        if (!email || !password) {
+        const { password } = req.body;
+        const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+        if (!email || typeof password !== "string" || !password) {
             return res.status(400).json({
                 success: false,
                 message: 'All fields are required.'
             })
         }
-        const user = await User.findOne({ email: email.toLowerCase() });
-        console.log("User", user)
+        const user = await User.findOne({ email });
         if (!user) return res.status(401).json({
             success: false,
             message: 'Invalid email or password'

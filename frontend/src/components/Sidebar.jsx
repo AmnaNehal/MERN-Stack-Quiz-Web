@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { API_BASE } from "../apiBase.js";
 import React, { useState, useRef, useEffect } from "react";
 import { sidebarStyles } from "../assets/dummyStyle";
 import questionsData from "../assets/dummydata";
@@ -26,7 +28,6 @@ import {
   CheckCircle
 } from "lucide-react";
 
-const API_BASE = "https://mern-stack-quiz-backend.onrender.com";
 
 const Sidebar = () => {
   const [selectedTech, setSelectedTech] = useState(null);
@@ -275,6 +276,12 @@ const Sidebar = () => {
   const submitResult = async () => {
     if (submittedRef.current) return;
     if (!selectedTech || !selectedLevel) return;
+    const authHeaders = getAuthHeader();
+    if (!authHeaders.Authorization) return;
+    if (!API_BASE) {
+      toast.error("Result saving is temporarily unavailable.");
+      return;
+    }
 
     const payload = {
       title: `${selectedTech.toUpperCase()} - ${
@@ -293,7 +300,7 @@ const Sidebar = () => {
       const res = await axios.post(`${API_BASE}/api/results`, payload, {
         headers: {
           "Content-Type": "application/json",
-          ...getAuthHeader(),
+          ...authHeaders,
         },
         timeout: 10000,
       });
@@ -612,6 +619,12 @@ const Sidebar = () => {
                     {performance.text}
                   </div>
 
+                  {!getAuthHeader().Authorization && (
+                    <Link className="text-sm font-medium text-indigo-700 underline" to="/signup">
+                      Sign up to save future results
+                    </Link>
+                  )}
+                  
                   <div className={sidebarStyles.scoreGrid}>
                     <button
                     onClick={resetQuiz}

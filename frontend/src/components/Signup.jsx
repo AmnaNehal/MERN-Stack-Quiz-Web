@@ -1,3 +1,4 @@
+import { API_BASE } from "../apiBase.js";
 import React, { useState } from "react";
 import { signupStyles } from "../assets/dummyStyle";
 import { Link, useNavigate } from "react-router-dom";
@@ -38,7 +39,6 @@ const Signup = ({ onSignupSuccess = null }) => {
     return e;
   };
 
-  const API_BASE = "https://mern-stack-quiz-backend.onrender.com";
 
   const handleSubmit = async (ev) => {
     ev.preventDefault();
@@ -55,9 +55,13 @@ const Signup = ({ onSignupSuccess = null }) => {
         email: email.trim().toLowerCase(),
         password,
       };
-      // API CALL (example)
+      if (!API_BASE) {
+        setSubmitError("Account services are temporarily unavailable.");
+        return;
+      }
       const resp = await fetch(`${API_BASE}/api/auth/register`, {
         method: "POST",
+        signal: AbortSignal.timeout(12000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -68,7 +72,7 @@ const Signup = ({ onSignupSuccess = null }) => {
       } catch (e) {
         //ignore all the error
       }
-      if (!resp.ok) {
+      if (!resp.ok || !data?.token) {
         const msg = data?.message || "Registeration failed";
         setSubmitError(msg);
         return;
@@ -100,10 +104,10 @@ const Signup = ({ onSignupSuccess = null }) => {
         } catch (err) {}
       }
 
-      navigate("/login", { replace: true });
+      navigate("/", { replace: true });
     } catch (err) {
       console.error("Sigup error:", err);
-      setSubmitError("Network error");
+      setSubmitError("Could not reach the server. Please try again shortly.");
     } finally {
       setLoading(false);
     }

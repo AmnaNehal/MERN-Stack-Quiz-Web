@@ -70,7 +70,7 @@ export async function listResults(req, res) {
             success: true,
             results: items
         })
-    } catch (error) {
+    } catch (err) {
         console.error('ListResult Error', err);
         return res.status(500).json({
             success: false,

@@ -1,6 +1,17 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
-export const connectDB = async () => {
-    await mongoose.connect('mongodb+srv://amnanehal963_db_user:quizweb123@cluster0.h27x9v1.mongodb.net/QuizWeb')
-    .then(()=>{console.log("DB CONNECTED")})
+let connectionPromise;
+
+export function connectDB() {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  if (!connectionPromise) {
+    if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is missing');
+    connectionPromise = mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 5000,
+      maxPoolSize: 5,
+    }).finally(() => {
+      connectionPromise = undefined;
+    });
+  }
+  return connectionPromise;
 }

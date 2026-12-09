@@ -1,3 +1,4 @@
+import { API_BASE } from "../apiBase.js";
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { resultStyles } from "../assets/dummyStyle";
 import { toast } from "react-toastify";
@@ -14,7 +15,7 @@ const Badge = ({ percent }) => {
   return <span className={resultStyles.badgeNeedsWork}>Needs Work</span>;
 };
 
-const MyResult = ({ apiBase = "https://mern-stack-quiz-backend.onrender.com" }) => {
+const MyResult = ({ apiBase = API_BASE }) => {
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
